@@ -1,0 +1,10 @@
+---
+all:
+  vars:
+    ansible_user: sartre
+
+  children:
+    k3s_server:
+      hosts:
+        krishna-kub-01:
+          ansible_host: krishna-kub-01
