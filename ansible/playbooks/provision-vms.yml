@@ -20,9 +20,18 @@
   gather_facts: false
 
   tasks:
+    # Ansible does not seem to wait for the keyscan timout
+    - name: Wait for sshd on nodes
+      ansible.builtin.wait_for:
+        host: "{{ item }}"
+        port: 22
+        search_regex: OpenSSH
+        timeout: 300
+      loop: "{{ vm_nodes }}"
+
     - name: Scan ssh keys
       ansible.builtin.command:
-        cmd: "ssh-keyscan -T 30 -t ed25519 -p {{ hostvars[item].ansible_port | default(22) }} {{ hostvars[item].ansible_host | default(item) }}"
+        cmd: "ssh-keyscan -q -T 120 -t ed25519 {{ item }}"
       loop: "{{ vm_nodes }}"
       register: scanned_keys
       changed_when: false
@@ -33,3 +42,5 @@
         key: "{{ item.stdout }}"
         state: present
       loop: "{{ scanned_keys.results }}"
+      loop_control:
+        label: "{{ item.item }}"
