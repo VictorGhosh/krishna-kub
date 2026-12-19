@@ -10,7 +10,7 @@
   tasks:
     - name: Destroy VMs
       ansible.builtin.include_role:
-        name: libvirt_vm
+        name: hyper_libvirt_vm
         tasks_from: destroy
 
 - name: Clean up seed files on the controller
@@ -24,5 +24,5 @@
   tasks:
     - name: Clean up seed files
       ansible.builtin.include_role:
-        name: cloud_init_seed
+        name: local_cloud_init_seed
         tasks_from: clean

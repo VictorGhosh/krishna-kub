@@ -1,9 +1,0 @@
-#cloud-config
-users:
-  - name: sartre
-    groups: [wheel]
-    shell: /bin/bash
-    lock_passwd: true
-    ssh_authorized_keys:
-      - {{ lookup('file', '~/.ssh/id_ed25519.pub') }}
-    sudo: ALL=(ALL) NOPASSWD:ALL

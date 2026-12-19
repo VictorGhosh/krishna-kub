@@ -4,4 +4,4 @@
   become: true
 
   roles:
-    - base
+    - cluster_base

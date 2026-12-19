@@ -5,14 +5,14 @@
   gather_facts: false
 
   roles:
-    - cloud_init_seed
+    - local_cloud_init_seed
 
 - name: Create node VMs on the hypervisor
   hosts: hypervisor
   gather_facts: false
 
   roles:
-    - libvirt_vm
+    - hyper_libvirt_vm
 
 - name: Add ssh keys to known_hosts on localhost
   hosts: localhost
