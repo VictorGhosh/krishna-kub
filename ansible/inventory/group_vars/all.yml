@@ -1,0 +1,4 @@
+---
+# Shared by the seed iso and vm plays
+vm_nodes: "{{ groups['k3s_cluster'] }}"
+seed_build_dir: "{{ lookup('env', 'HOME') }}/.cache/krishna-kub/seed"
