@@ -1,0 +1,42 @@
+---
+# Runs on the hypervisor. Removes the VMs in destroy_nodes and their files.
+# Never touch the shared base image in image_dir
+
+### Safety checks
+- name: Only destroy nodes from the inventory
+  ansible.builtin.assert:
+    that: destroy_nodes | difference(vm_nodes) | length == 0
+    fail_msg: "Not in the k3s_cluster inventory: {{ destroy_nodes | difference(vm_nodes) }}"
+
+- name: List defined VMs
+  ansible.builtin.command: virsh list --all --name
+  register: defined_vms
+  changed_when: false
+
+- name: List running VMs
+  ansible.builtin.command: virsh list --state-running --name
+  register: running_vms
+  changed_when: false
+
+### Remove
+- name: Power off VMs
+  ansible.builtin.command: virsh destroy {{ item }}
+  loop: "{{ destroy_nodes }}"
+  when: item in running_vms.stdout_lines
+
+- name: Undefine VMs and their NVRAM
+  ansible.builtin.command: virsh undefine {{ item }} --nvram
+  loop: "{{ destroy_nodes }}"
+  when: item in defined_vms.stdout_lines
+
+- name: Delete node dirs
+  ansible.builtin.file:
+    path: "{{ vm_dir }}/{{ item }}"
+    state: absent
+  loop: "{{ destroy_nodes }}"
+
+- name: Delete seed isos
+  ansible.builtin.file:
+    path: "{{ isos_dir }}/seed-{{ item }}.iso"
+    state: absent
+  loop: "{{ destroy_nodes }}"

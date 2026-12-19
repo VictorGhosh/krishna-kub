@@ -1,0 +1,20 @@
+---
+# Runs on the controller. Removes the seed files and SSH host keys of destroyed nodes,
+
+- name: Delete seed build dirs
+  ansible.builtin.file:
+    path: "{{ seed_build_dir }}/{{ item }}"
+    state: absent
+  loop: "{{ destroy_nodes }}"
+
+- name: Delete seed isos
+  ansible.builtin.file:
+    path: "{{ seed_build_dir }}/{{ item }}.iso"
+    state: absent
+  loop: "{{ destroy_nodes }}"
+
+- name: Forget old SSH host keys
+  ansible.builtin.known_hosts:
+    name: "{{ item }}"
+    state: absent
+  loop: "{{ destroy_nodes }}"
