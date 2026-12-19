@@ -13,3 +13,23 @@
 
   roles:
     - libvirt_vm
+
+- name: Add ssh keys to known_hosts on localhost
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Scan ssh keys
+      ansible.builtin.command:
+        cmd: "ssh-keyscan -T 30 -t ed25519 -p {{ hostvars[item].ansible_port | default(22) }} {{ hostvars[item].ansible_host | default(item) }}"
+      loop: "{{ vm_nodes }}"
+      register: scanned_keys
+      changed_when: false
+
+    - name: Save key to known_hosts
+      ansible.builtin.known_hosts:
+        name: "{{ item.item }}"
+        key: "{{ item.stdout }}"
+        state: present
+      loop: "{{ scanned_keys.results }}"
