@@ -13,7 +13,7 @@
         name: hyper_libvirt_vm
         tasks_from: destroy
 
-- name: Clean up seed files on the controller
+- name: Clean up seed files on the controlle and remove from known hosts
   hosts: localhost
   connection: local
   gather_facts: false
@@ -22,7 +22,7 @@
     destroy_nodes: "{{ destroy.split(',') }}"
 
   tasks:
-    - name: Clean up seed files
+    - name: Clean up
       ansible.builtin.include_role:
         name: local_cloud_init_seed
         tasks_from: clean
