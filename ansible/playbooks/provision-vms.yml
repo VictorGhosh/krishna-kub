@@ -4,38 +4,12 @@
   connection: local
   gather_facts: false
 
-  vars:
-    cloud_init_src: "{{ playbook_dir }}/../../provision/cloud-init"
-    seed_build_dir: "{{ lookup('env', 'HOME') }}/.cache/krishna-kub/seed"
+  roles:
+    - cloud_init_seed
 
-  tasks: 
-    - name: Create node build dirs
-      ansible.builtin.file:
-        path: "{{ seed_build_dir }}/{{ item }}"
-        state: directory
-        mode: "0755"
-      loop: "{{ groups['k3s_cluster'] }}"
+- name: Create node VMs on the hypervisor
+  hosts: hypervisor
+  gather_facts: false
 
-    - name: Render meta-data
-      ansible.builtin.template:
-        src: "{{ cloud_init_src }}/meta-data.j2"
-        dest: "{{ seed_build_dir }}/{{ item }}/meta-data"
-        mode: "0644"
-      loop: "{{ groups['k3s_cluster'] }}"
-    
-    - name: Render user-data
-      ansible.builtin.template:
-        src: "{{ cloud_init_src }}/user-data.yml.j2"
-        dest: "{{ seed_build_dir }}/{{ item }}/user-data"
-        mode: "0644"
-      loop: "{{ groups['k3s_cluster'] }}"
-
-    - name: Create node seed isos
-      ansible.builtin.command:
-        cmd: >-
-          xorriso -as mkisofs -V cidata -J -r
-          -o {{ seed_build_dir }}/{{ item }}.iso
-          user-data meta-data
-        chdir: "{{ seed_build_dir }}/{{ item }}"
-        creates: "{{ seed_build_dir }}/{{ item }}.iso"
-      loop: "{{ groups['k3s_cluster'] }}"
+  roles:
+    - libvirt_vm

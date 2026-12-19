@@ -24,6 +24,12 @@
     state: present
 
 ### Swap
+- name:  Stop zram swap service before removal
+  ansible.builtin.systemd:
+    name: systemd-zram-setup@zram0.service
+    state: stopped
+  when: "'zram0' in ansible_facts['devices']"
+
 - name: Disable active swap immediately
   ansible.builtin.command: swapoff -a
   when: ansible_facts['swaptotal_mb'] > 0
