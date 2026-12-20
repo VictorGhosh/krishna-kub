@@ -1,0 +1,51 @@
+---
+### Firewall
+- name: Open k3s api on server only
+  ansible.posix.firewalld:
+    port: 6443/tcp
+    permanent: true
+    immediate: true
+    state: enabled
+  when: inventory_hostname in groups['k3s_server']
+
+- name: Open kublet and flannel ports
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop:
+    - 10250/tcp # kubelet
+    - 8472/udp # flannel
+
+- name: Trust pod and service networks
+  ansible.posix.firewalld:
+    zone: trusted
+    source: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop:
+    - 10.42.0.0/16
+    - 10.43.0.0/16
+
+### Install
+- name: Create config dir
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    mode: "0755"
+
+- name: Download k3s install script
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /usr/local/bin/k3s-install.sh
+    mode: "0755"
+
+- name: Set up server
+  ansible.builtin.include_tasks: server.yml
+  when: inventory_hostname in groups['k3s_server']
+
+- name: Set up agents
+  ansible.builtin.include_tasks: agent.yml
+  when: inventory_hostname in groups['k3s_agent']

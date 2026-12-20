@@ -1,0 +1,15 @@
+---
+- name: Write k3s config
+  ansible.builtin.template:
+    src: config.yml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    mode: "0600"
+  notify: Restart k3s
+
+- name: Install k3s agent
+  ansible.builtin.command:
+    cmd: /usr/local/bin/k3s-install.sh
+    creates: /usr/local/bin/k3s
+  environment:
+    INSTALL_K3S_CHANNEL: stable
+    INSTALL_K3S_EXEC: agent

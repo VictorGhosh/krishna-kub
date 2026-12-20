@@ -43,6 +43,7 @@
       - zram-generator
       - zram-generator-defaults
     state: absent
+  notify: Reboot
 
 ### Updates
 - name: Install dnf5-plugin-automatic
@@ -75,3 +76,7 @@
     name: firewalld
     enabled: true
     state: started
+
+### Flush handlers
+- name: Flush handlers for reboot so zram service will shut up
+  ansible.builtin.meta: flush_handlers
