@@ -5,3 +5,4 @@
 
   roles:
     - cluster_base
+    - cluster_k3s

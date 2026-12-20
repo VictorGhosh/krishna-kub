@@ -62,3 +62,16 @@
     name: dnf5-automatic.timer
     enabled: true
     state: started
+
+### Firewall cloud
+# Rules are cluster_k3s
+- name: Install firewalld
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+
+- name: Enable and start firewalld
+  ansible.builtin.systemd:
+    name: firewalld
+    enabled: true
+    state: started
