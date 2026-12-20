@@ -1,6 +1,0 @@
----
-- name: Provision vm nodes
-  ansible.builtin.import_playbook: provision-vms.yml
-
-- name: Build nodes
-  ansible.builtin.import_playbook: build-nodes.yml

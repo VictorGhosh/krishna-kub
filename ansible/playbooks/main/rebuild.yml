@@ -1,0 +1,9 @@
+---
+# Destroys and rebuilds, obviosuly NOT idempotent
+- name: Destroy current vms
+  ansible.builtin.import_playbook: ../partial/destroy-vms.yml
+  vars:
+    destroy: "{{ groups['k3s_cluster'] | join(',') }}"
+
+- name: Rebuild
+  ansible.builtin.import_playbook: site.yml

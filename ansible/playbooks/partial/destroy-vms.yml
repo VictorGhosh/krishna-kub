@@ -1,5 +1,5 @@
 ---
-# ansible-playbook playbooks/destroy-vms.yml -e destroy=krishna-kub-01,..
+# ansible-playbook playbooks/partial/destroy-vms.yml -e destroy=krishna-kub-01,..
 - name: Destroy node VMs on the hypervisor
   hosts: hypervisor
   gather_facts: false
