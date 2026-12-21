@@ -1,4 +1,9 @@
 selinux: true
+{% if inventory_hostname in groups['k3s_server'] %}
+disable:
+  - traefik
+  - servicelb
+{% endif %}
 {% if inventory_hostname in groups['k3s_agent'] %}
 {% set server = groups['k3s_server'][0] %}
 server: https://{{ hostvars[server]['ansible_facts']['default_ipv4']['address'] }}:6443
