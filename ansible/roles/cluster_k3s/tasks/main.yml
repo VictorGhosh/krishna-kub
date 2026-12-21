@@ -49,3 +49,37 @@
 - name: Set up agents
   ansible.builtin.include_tasks: agent.yml
   when: inventory_hostname in groups['k3s_agent']
+
+### Cluster admin
+- name: Slurp k3s config from server with CA data
+  ansible.builtin.slurp:
+    src: /etc/rancher/k3s/k3s.yaml
+  register: k3s_config
+  when: inventory_hostname == groups['k3s_server'][0]
+
+- name: Decode, update ip, and save k3s config file
+  ansible.builtin.set_fact:
+    updated_k3s_config: >-
+      {{ k3s_config.content
+      | b64decode
+      | replace('127.0.0.1', hostvars[groups['k3s_server'][0]]['ansible_facts']['default_ipv4']['address']) }}
+  when: inventory_hostname == groups['k3s_server'][0]
+
+- name: Save k3s config file to pc
+  ansible.builtin.copy: 
+    content: "{{ updated_k3s_config }}"
+    dest: ~/.kube/krishna-kub.yaml
+    mode: "0600"
+  when: inventory_hostname == groups['k3s_server'][0]
+  become: false
+  delegate_to: localhost
+
+- name: Add export to bashrc (I assume we are working on this atp)
+  ansible.builtin.copy:
+    content: | 
+      # MANAGED BY ANSIBLE
+      export KUBECONFIG=~/.kube/krishna-kub.yaml
+    dest: ~/.bashrc.d/kubernetes
+    mode: "0755"
+  become: false
+  delegate_to: localhost
