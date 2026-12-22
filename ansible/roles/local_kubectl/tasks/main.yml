@@ -1,0 +1,32 @@
+---
+- name: Install argocd to cluster from kustomize
+  ansible.builtin.command:
+    cmd: "kubectl apply -k {{ role_path }}/../../../kubernetes/bootstrap/argocd --server-side --force-conflicts"
+  register: kustomize_apply
+  failed_when: >
+    kustomize_apply.rc != 0 or
+    kustomize_apply.stdout_lines | reject('search', 'serverside-applied') | list | length > 0
+  changed_when: false
+
+- name: Wait for argo deployments to be available
+  ansible.builtin.command: >
+    kubectl wait --for=condition=Available deployment --all
+    -n argocd
+    --timeout=300s
+  changed_when: false
+
+- name: Wait for argo application controller to be ready
+  ansible.builtin.command: >
+    kubectl rollout status statefulset/argocd-application-controller
+    -n argocd
+    --timeout=300s
+  changed_when: false
+
+- name: Bootstrap argo root
+  ansible.builtin.command:
+    cmd: "kubectl apply -f {{ role_path }}/../../../kubernetes/bootstrap/root.yml"
+  register: root_yml_apply
+  failed_when: >
+    root_yml_apply.rc != 0 or
+    root_yml_apply.stdout is not search('created|unchanged|configured')
+  changed_when: root_yml_apply.stdout is search('created|configured')

@@ -4,3 +4,6 @@
 
 - name: Build nodes
   ansible.builtin.import_playbook: ../partial/build-nodes.yml
+
+- name: Bootstrap argo
+  ansible.builtin.import_playbook: ../partial/start-argo.yml
