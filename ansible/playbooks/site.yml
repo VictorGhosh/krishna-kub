@@ -1,0 +1,19 @@
+---
+# Build or update the cluster: ansible-playbook playbooks/site.yml
+# Destroy and rebuild from scratch: ansible-playbook playbooks/site.yml -e rebuild=true
+# rebuild is obviously not idempotent. it wipes all k3s_cluster VMs and their PVC data
+
+- name: Destroy current vms
+  ansible.builtin.import_playbook: partial/destroy-vms.yml
+  when: rebuild | default(false) | bool
+  vars:
+    destroy: "{{ groups['k3s_cluster'] | join(',') }}"
+
+- name: Provision vm nodes
+  ansible.builtin.import_playbook: partial/provision-vms.yml
+
+- name: Build nodes
+  ansible.builtin.import_playbook: partial/build-nodes.yml
+
+- name: Bootstrap argo
+  ansible.builtin.import_playbook: partial/start-argo.yml
