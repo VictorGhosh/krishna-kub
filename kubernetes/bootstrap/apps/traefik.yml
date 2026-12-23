@@ -16,7 +16,7 @@ spec:
           kubernetesGateway:
             enabled: true # gw/http route opbjects
         gateway:
-          listenrs:
+          listeners:
             web:
               namespacePolicy:
                 from: All # routes are in other namespaces
